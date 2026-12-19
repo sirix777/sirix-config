@@ -47,9 +47,11 @@ env('RATE', 3.14, EnvType::Float);             // (float) 3.14
 env('NAME', 'foo', EnvType::String);           // 'foo'
 env('DEBUG', true, EnvType::Bool);             // true
 env('HOSTS', ['a', 'b', 'c'], EnvType::Array); // ['a', 'b', 'c']
+env('HOSTS', [], EnvType::List);               // ['a', 'b', 'c'], also for HOSTS=" a, b,, c "
 ```
 
-Supported types: `EnvType::Int`, `EnvType::Float`, `EnvType::String`, `EnvType::Bool`, `EnvType::Array` (comma-separated).
+Supported types: `EnvType::Int`, `EnvType::Float`, `EnvType::String`, `EnvType::Bool`, `EnvType::Array` (comma-separated, items kept as is),
+`EnvType::List` (comma-separated, items trimmed and empty ones dropped).
 The default value is returned as is, without casting.
 
 > **Deprecated:** passing the type as a string (`int`/`integer`, `float`/`double`, `string`, `bool`/`boolean`, `array`)

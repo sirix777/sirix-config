@@ -11,4 +11,5 @@ enum EnvType: string
     case String = 'string';
     case Bool   = 'bool';
     case Array  = 'array';
+    case List   = 'list';
 }

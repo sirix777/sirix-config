@@ -172,6 +172,14 @@ class EnvTest extends TestCase
         yield 'bool' => ['1', EnvType::Bool, true];
 
         yield 'array' => ['foo,bar', EnvType::Array, ['foo', 'bar']];
+
+        yield 'array keeps items as is' => ['foo, bar,,0', EnvType::Array, ['foo', ' bar', '', '0']];
+
+        yield 'list trims items and drops empty ones' => [' foo, bar ,, ,0,', EnvType::List, ['foo', 'bar', '0']];
+
+        yield 'list without items' => [' , ', EnvType::List, []];
+
+        yield 'list from empty value' => ['', EnvType::List, []];
     }
 
     #[Test]

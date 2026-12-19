@@ -10,8 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `Sirix\Config\EnvType` enum (`Int`, `Float`, `String`, `Bool`, `Array`), accepted as the `$type` argument
+- `Sirix\Config\EnvType` enum (`Int`, `Float`, `String`, `Bool`, `Array`, `List`), accepted as the `$type` argument
   of `env()` and `castEnvValue()`.
+- `EnvType::List` casts a comma-separated value to a list with trimmed items and without empty ones.
 
 ### Deprecated
 

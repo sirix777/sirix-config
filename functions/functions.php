@@ -61,6 +61,10 @@ if (! \function_exists('castEnvValue')) {
                 default => false,
             },
             'array' => $trimmedValue === '' ? [] : explode(',', $trimmedValue),
+            'list' => array_values(array_filter(
+                array_map(trim(...), explode(',', $trimmedValue)),
+                static fn (string $item): bool => $item !== '',
+            )),
             default => parseEnvVar($value),
         };
     }
