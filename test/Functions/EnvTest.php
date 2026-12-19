@@ -212,4 +212,33 @@ class EnvTest extends TestCase
             putenv('FLOAT_ROUND_TRIP');
         }
     }
+
+    #[Test]
+    #[DataProvider('provideNumberLikeStrings')]
+    public function onlyPlainNumbersAreAutoDetected(string $value, mixed $expected): void
+    {
+        self::assertSame($expected, parseEnvVar($value));
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function provideNumberLikeStrings(): iterable
+    {
+        yield 'zero' => ['0', 0];
+
+        yield 'decimal' => ['0.5', 0.5];
+
+        yield 'decimal with zero fraction' => ['8.0', 8.0];
+
+        yield 'max int' => [(string) PHP_INT_MAX, PHP_INT_MAX];
+
+        yield 'leading zeros' => ['007', '007'];
+
+        yield 'phone number' => ['+37120000000', '+37120000000'];
+
+        yield 'exponent' => ['123e456', '123e456'];
+
+        yield 'integer overflow' => ['12345678901234567890', '12345678901234567890'];
+    }
 }

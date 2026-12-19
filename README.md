@@ -55,6 +55,13 @@ Supported types: `EnvType::Int`, `EnvType::Float`, `EnvType::String`, `EnvType::
 `EnvType::List` (comma-separated, items trimmed and empty ones dropped).
 The default value is returned as is, without casting.
 
+Casting notes:
+
+* Without a type, only plain numbers (`8080`, `-5`, `3.14`) become `int` or `float`. Values such as `007`, `+371...` or `1e5`
+  stay strings. Use `EnvType::String` for identifiers, versions and secrets, so that values like `1.10` are never changed.
+* `EnvType::Int` and `EnvType::Float` follow PHP casts: an empty or non-numeric value becomes `0`, not the default.
+* `EnvType::Bool` is `true` only for `true`, `(true)` and `1` (case-insensitive). Anything else is `false`.
+
 > **Deprecated:** passing the type as a string (`int`/`integer`, `float`/`double`, `string`, `bool`/`boolean`, `array`)
 > still works, but is deprecated since 3.2.0 and will be removed in 4.0.0. Use `EnvType` instead.
 

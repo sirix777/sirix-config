@@ -22,8 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `parseEnvVar()`, and therefore `env()` without a type, no longer truncates decimal numbers: `1.5` is now returned
-  as `(float) 1.5` instead of `(int) 1`. Numeric values in decimal or exponent notation (`8.0`, `1e3`) and integers
-  beyond `PHP_INT_MAX` are returned as floats too. Use `EnvType::Int` where an integer is required.
+  as `(float) 1.5` instead of `(int) 1`, and `8.0` as `(float) 8.0`. Use `EnvType::Int` where an integer is required.
+- `parseEnvVar()` and `env()` without a type no longer corrupt strings that only look like numbers. Values with leading
+  zeros (`007`), a plus sign (`+371...`) or an exponent (`1e5`), decimals without an integer or fraction part (`.5`, `1.`)
+  and integers beyond `PHP_INT_MAX` are now returned as strings.
 - `formatEnvVarValue()`, `formatEnvVarValueOrNull()`, `putNotYetDefinedEnv()` and `loadEnvVarsFromConfig()` accept
   floats instead of throwing a `TypeError`.
 - `psr/container` is declared as a direct dependency.

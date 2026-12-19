@@ -74,12 +74,17 @@ if (! \function_exists('parseEnvVar')) {
     function parseEnvVar(string $value): string|int|float|bool|null
     {
         $trimmedValue = trim($value);
+        // Only lossless plain notation is a number: "007", "+371", "1e5" and integers beyond PHP_INT_MAX stay strings
+        $isNumber = is_numeric($trimmedValue)
+            && preg_match('/^-?(?:0|[1-9]\d*)(\.\d+)?$/D', $trimmedValue, $matches) === 1
+            && (isset($matches[1]) || is_int($trimmedValue + 0));
+
         return match (strtolower($trimmedValue)) {
             'true', '(true)' => true,
             'false', '(false)' => false,
             'empty', '(empty)' => '',
             'null', '(null)' => null,
-            default => is_numeric($trimmedValue) ? $trimmedValue + 0 : $trimmedValue,
+            default => $isNumber ? $trimmedValue + 0 : $trimmedValue,
         };
     }
 }
