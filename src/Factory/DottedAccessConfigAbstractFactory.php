@@ -65,19 +65,17 @@ class DottedAccessConfigAbstractFactory implements AbstractFactoryInterface
      */
     private function readKeysFromArray(array $keys, array|ArrayAccess $array): mixed
     {
-        $key = array_shift($keys);
+        $value = $array;
+        foreach ($keys as $key) {
+            // As soon as one of the provided keys is not found, throw an exception
+            if ((! is_array($value) && ! $value instanceof ArrayAccess) || ! $this->keyExists($key, $value)) {
+                throw new InvalidArgumentException(sprintf(
+                    'The key "%s" provided in the dotted notation could not be found in the array service',
+                    $key,
+                ));
+            }
 
-        // As soon as one of the provided keys is not found, throw an exception
-        if (! $this->keyExists($key, $array)) {
-            throw new InvalidArgumentException(sprintf(
-                'The key "%s" provided in the dotted notation could not be found in the array service',
-                $key,
-            ));
-        }
-
-        $value = $array[$key];
-        if ([] !== $keys && (is_array($value) || $value instanceof ArrayAccess)) {
-            return $this->readKeysFromArray($keys, $value);
+            $value = $value[$key];
         }
 
         return $value;

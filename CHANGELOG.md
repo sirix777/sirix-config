@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `formatEnvVarValue()` and `formatEnvVarValueOrNull()` format booleans inside arrays as `true`/`false`
   (`[true, false]` was `1,`).
 - `putNotYetDefinedEnv()` no longer overwrites a variable that is defined with the value `null`.
+- `DottedAccessConfigAbstractFactory` throws when a path continues through a value that is not an array: `config.a.b`
+  with `a` set to a string or `null` used to return the value of `a`.
 - `psr/container` is declared as a direct dependency.
 
 ## [3.1.1] - 2026-12-12

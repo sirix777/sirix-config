@@ -116,4 +116,28 @@ class DottedAccessConfigAbstractFactoryTest extends TestCase
             ],
         ]), 'foo.bar.baz');
     }
+
+    #[Test, DataProvider('provideNonTraversableValues')]
+    public function exceptionIsThrownIfPathGoesThroughNonArrayValue(mixed $value): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'The key "baz" provided in the dotted notation could not be found in the array service',
+        );
+
+        $this->factory->__invoke(new ServiceManager([
+            'services' => [
+                'foo' => [
+                    'bar' => $value,
+                ],
+            ],
+        ]), 'foo.bar.baz.biz');
+    }
+
+    public static function provideNonTraversableValues(): iterable
+    {
+        yield 'string' => ['string'];
+
+        yield 'null' => [null];
+    }
 }
