@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace SirixTest\Config\Functions;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sirix\Config\EnvType;
 
+use function castEnvValue;
 use function env;
+use function formatEnvVarValue;
+use function formatEnvVarValueOrNull;
+use function parseEnvVar;
 use function putenv;
+use function putNotYetDefinedEnv;
 
 class EnvTest extends TestCase
 {
@@ -72,7 +79,9 @@ class EnvTest extends TestCase
     public function numbersAreParsed(): void
     {
         self::assertSame(100, env('INT_VALUE'));
-        self::assertSame(58, env('NUMERIC_VALUE'));
+        self::assertSame(58.68, env('NUMERIC_VALUE'));
+        self::assertSame(-5, parseEnvVar('-5'));
+        self::assertSame(-0.5, parseEnvVar('-0.5'));
     }
 
     #[Test]
@@ -139,5 +148,97 @@ class EnvTest extends TestCase
     {
         self::assertSame(42, env('UNDEFINED_ENV', 42, 'int'));
         self::assertSame(['a', 'b'], env('UNDEFINED_ENV', ['a', 'b'], 'array'));
+    }
+
+    #[Test]
+    #[DataProvider('provideEnumTypes')]
+    public function typeCastingAcceptsEnum(string $value, EnvType $type, mixed $expected): void
+    {
+        putenv('ENUM_TYPED_VALUE=' . $value);
+
+        try {
+            self::assertSame($expected, env('ENUM_TYPED_VALUE', null, $type));
+            self::assertSame($expected, castEnvValue($value, $type));
+        } finally {
+            putenv('ENUM_TYPED_VALUE');
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, EnvType, mixed}>
+     */
+    public static function provideEnumTypes(): iterable
+    {
+        yield 'int' => ['100', EnvType::Int, 100];
+
+        yield 'float' => ['58.68', EnvType::Float, 58.68];
+
+        yield 'string' => ['100', EnvType::String, '100'];
+
+        yield 'bool' => ['1', EnvType::Bool, true];
+
+        yield 'array' => ['foo,bar', EnvType::Array, ['foo', 'bar']];
+
+        yield 'array keeps items as is' => ['foo, bar,,0', EnvType::Array, ['foo', ' bar', '', '0']];
+
+        yield 'list trims items and drops empty ones' => [' foo, bar ,, ,0,', EnvType::List, ['foo', 'bar', '0']];
+
+        yield 'list without items' => [' , ', EnvType::List, []];
+
+        yield 'list from empty value' => ['', EnvType::List, []];
+    }
+
+    #[Test]
+    public function stringTypesAreCaseInsensitiveAndUnknownOnesAreAutoDetected(): void
+    {
+        self::assertSame(100, castEnvValue('100', 'INT'));
+        self::assertTrue(castEnvValue('true', 'unknown'));
+    }
+
+    #[Test]
+    public function floatsAreFormatted(): void
+    {
+        self::assertSame('1.5', formatEnvVarValue(1.5));
+        self::assertSame('1.5', formatEnvVarValueOrNull(1.5));
+    }
+
+    #[Test]
+    public function floatsSurviveEnvRoundTrip(): void
+    {
+        try {
+            putNotYetDefinedEnv('FLOAT_ROUND_TRIP', 1.5);
+            self::assertSame(1.5, env('FLOAT_ROUND_TRIP'));
+        } finally {
+            putenv('FLOAT_ROUND_TRIP');
+        }
+    }
+
+    #[Test]
+    #[DataProvider('provideNumberLikeStrings')]
+    public function onlyPlainNumbersAreAutoDetected(string $value, mixed $expected): void
+    {
+        self::assertSame($expected, parseEnvVar($value));
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function provideNumberLikeStrings(): iterable
+    {
+        yield 'zero' => ['0', 0];
+
+        yield 'decimal' => ['0.5', 0.5];
+
+        yield 'decimal with zero fraction' => ['8.0', 8.0];
+
+        yield 'max int' => [(string) PHP_INT_MAX, PHP_INT_MAX];
+
+        yield 'leading zeros' => ['007', '007'];
+
+        yield 'phone number' => ['+37120000000', '+37120000000'];
+
+        yield 'exponent' => ['123e456', '123e456'];
+
+        yield 'integer overflow' => ['12345678901234567890', '12345678901234567890'];
     }
 }
