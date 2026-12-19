@@ -57,7 +57,7 @@ if (! \function_exists('castEnvValue')) {
             'float', 'double' => (float) $trimmedValue,
             'string' => $trimmedValue,
             'bool', 'boolean' => match (strtolower($trimmedValue)) {
-                'true', '(true)', '1' => true,
+                'true', '(true)', '1', 'yes', 'on' => true,
                 default => false,
             },
             'array' => $trimmedValue === '' ? [] : explode(',', $trimmedValue),

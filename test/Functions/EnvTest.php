@@ -179,6 +179,14 @@ class EnvTest extends TestCase
 
         yield 'bool' => ['1', EnvType::Bool, true];
 
+        yield 'bool yes' => ['Yes', EnvType::Bool, true];
+
+        yield 'bool on' => ['on', EnvType::Bool, true];
+
+        yield 'bool no' => ['no', EnvType::Bool, false];
+
+        yield 'bool off' => ['off', EnvType::Bool, false];
+
         yield 'array' => ['foo,bar', EnvType::Array, ['foo', 'bar']];
 
         yield 'array keeps items as is' => ['foo, bar,,0', EnvType::Array, ['foo', ' bar', '', '0']];
