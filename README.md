@@ -11,7 +11,7 @@ This library is **based on** the [`shlinkio/shlink-config`](https://github.com/s
 
 
 ```bash
-composer install sirix/sirix-config
+composer require sirix/sirix-config
 ```
 
 > This library is also a mezzio module which provides its own `ConfigProvider`. Add it to your configuration to get everything automatically set up.

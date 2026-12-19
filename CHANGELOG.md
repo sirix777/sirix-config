@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `env()` and `castEnvValue()`.
 - `EnvType::List` casts a comma-separated value to a list with trimmed items and without empty ones.
 
+### Changed
+
+- Development tooling files (`tools/`, `rector.php`, `phpstan.neon`, `.php-cs-fixer.dist.php`) are no longer shipped
+  in the package archive.
+- CI runs the dependency analyser; unused development dependencies were removed.
+
 ### Deprecated
 
 - Passing `$type` as a string to `env()` and `castEnvValue()`. Strings still work as before, but support for them
