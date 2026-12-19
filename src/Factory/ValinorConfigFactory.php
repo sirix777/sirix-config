@@ -10,6 +10,7 @@ use CuyZ\Valinor\Mapper\Source\Source;
 use CuyZ\Valinor\Mapper\TreeMapper;
 use CuyZ\Valinor\MapperBuilder;
 use Psr\Container\ContainerInterface;
+use WeakMap;
 
 class ValinorConfigFactory
 {
@@ -28,34 +29,27 @@ class ValinorConfigFactory
 
     private static function getMapper(ContainerInterface $container): TreeMapper
     {
-        static $mapper;
-        if (null !== $mapper) {
-            return $mapper;
-        }
+        /** @var WeakMap<ContainerInterface, TreeMapper> $mappers */
+        static $mappers = new WeakMap();
 
-        $config = $container->has('config') ? $container->get('config') : [];
+        return $mappers[$container] ??= self::createMapper($container);
+    }
 
-        $isCacheEnabled   = false;
-        $isDevModeEnabled = false;
-        $cacheDirectory   = self::DEFAULT_CACHE_DIR;
+    private static function createMapper(ContainerInterface $container): TreeMapper
+    {
+        $config  = $container->has('config') ? $container->get('config') : [];
+        $options = $config['sirix_config']['valinor'] ?? [];
+        $builder = (new MapperBuilder())->allowSuperfluousKeys();
 
-        if (isset($config['sirix_config']['valinor'])) {
-            $isCacheEnabled   = $config['sirix_config']['valinor']['cache'] ?? false;
-            $cacheDirectory   = $config['sirix_config']['valinor']['cache_directory'] ?? self::DEFAULT_CACHE_DIR;
-            $isDevModeEnabled = $config['sirix_config']['valinor']['development_mode'] ?? false;
-        }
-
-        $mapper = (new MapperBuilder())->allowSuperfluousKeys();
-        if ($isCacheEnabled) {
-            $cache = new FileSystemCache($cacheDirectory);
-
-            if ($isDevModeEnabled) {
+        if ($options['cache'] ?? false) {
+            $cache = new FileSystemCache($options['cache_directory'] ?? self::DEFAULT_CACHE_DIR);
+            if ($options['development_mode'] ?? false) {
                 $cache = new FileWatchingCache($cache);
             }
 
-            return $mapper = $mapper->withCache($cache)->mapper();
+            $builder = $builder->withCache($cache);
         }
 
-        return $mapper = $mapper->mapper();
+        return $builder->mapper();
     }
 }

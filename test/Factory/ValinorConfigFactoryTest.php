@@ -5,12 +5,22 @@ declare(strict_types=1);
 namespace SirixTest\Config\Factory;
 
 use CuyZ\Valinor\Mapper\MappingError;
+use FilesystemIterator;
 use Laminas\ServiceManager\ServiceManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Sirix\Config\Factory\ValinorConfigFactory;
 use SirixTest\Config\Model\FooModel;
+
+use function bin2hex;
+use function is_dir;
+use function random_bytes;
+use function rmdir;
+use function sys_get_temp_dir;
+use function unlink;
 
 class ValinorConfigFactoryTest extends TestCase
 {
@@ -107,5 +117,57 @@ class ValinorConfigFactoryTest extends TestCase
             'foo'         => 'bar',
             'listOfStuff' => [true, false, 1],
         ]];
+    }
+
+    #[Test]
+    public function cacheSettingsAreReadPerContainer(): void
+    {
+        $cacheDir = sys_get_temp_dir() . '/sirix-config-' . bin2hex(random_bytes(8));
+
+        try {
+            ValinorConfigFactory::foo($this->containerWithCache(false, $cacheDir), FooModel::class);
+            self::assertDirectoryDoesNotExist($cacheDir);
+
+            ValinorConfigFactory::foo($this->containerWithCache(true, $cacheDir), FooModel::class);
+            self::assertDirectoryExists($cacheDir);
+        } finally {
+            $this->removeDirectory($cacheDir);
+        }
+    }
+
+    private function containerWithCache(bool $cache, string $cacheDir): ServiceManager
+    {
+        return new ServiceManager([
+            'services' => [
+                'config' => [
+                    'sirix_config' => [
+                        'valinor' => [
+                            'cache'           => $cache,
+                            'cache_directory' => $cacheDir,
+                        ],
+                    ],
+                ],
+                'foo'    => [
+                    'foo' => 'bar',
+                ],
+            ],
+        ]);
+    }
+
+    private function removeDirectory(string $directory): void
+    {
+        if (! is_dir($directory)) {
+            return;
+        }
+
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST,
+        );
+        foreach ($files as $file) {
+            $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
+        }
+
+        rmdir($directory);
     }
 }
