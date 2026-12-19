@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Casting to bool treats `yes` and `on` (case-insensitive) as `true`; they used to be `false`. Check variables
+  set to these values before upgrading.
 - Development tooling files (`tools/`, `rector.php`, `phpstan.neon`, `.php-cs-fixer.dist.php`) are no longer shipped
   in the package archive.
 - CI runs the dependency analyser; unused development dependencies were removed.
