@@ -12,3 +12,7 @@ indocker export-ignore
 infection.json export-ignore
 phpcs.xml export-ignore
 phpunit.xml.dist export-ignore
+.php-cs-fixer.dist.php export-ignore
+phpstan.neon export-ignore
+rector.php export-ignore
+tools export-ignore
