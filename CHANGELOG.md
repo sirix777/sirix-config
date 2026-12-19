@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beyond `PHP_INT_MAX` are returned as floats too. Use `EnvType::Int` where an integer is required.
 - `formatEnvVarValue()`, `formatEnvVarValueOrNull()`, `putNotYetDefinedEnv()` and `loadEnvVarsFromConfig()` accept
   floats instead of throwing a `TypeError`.
+- `psr/container` is declared as a direct dependency.
 
 ## [3.1.1] - 2026-12-12
 
