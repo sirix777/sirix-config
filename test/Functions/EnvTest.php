@@ -13,6 +13,8 @@ use function castEnvValue;
 use function env;
 use function formatEnvVarValue;
 use function formatEnvVarValueOrNull;
+use function getenv;
+use function loadEnvVarsFromConfig;
 use function parseEnvVar;
 use function putenv;
 use function putNotYetDefinedEnv;
@@ -240,5 +242,40 @@ class EnvTest extends TestCase
         yield 'exponent' => ['123e456', '123e456'];
 
         yield 'integer overflow' => ['12345678901234567890', '12345678901234567890'];
+    }
+
+    #[Test]
+    public function arraysAreFormattedOnlyWhenFlat(): void
+    {
+        self::assertSame('true,false,1,foo', formatEnvVarValue([true, false, 1, 'foo']));
+        self::assertNull(formatEnvVarValueOrNull([
+            'a' => [
+                'b' => 1,
+            ],
+        ]));
+        self::assertSame('', formatEnvVarValueOrNull([]));
+    }
+
+    #[Test]
+    public function configValuesWhichCannotBeEnvVarsAreSkipped(): void
+    {
+        try {
+            loadEnvVarsFromConfig(__DIR__ . '/../../test-resources/mixed_config.php');
+
+            self::assertFalse(getenv('CLOSURE'));
+            self::assertFalse(getenv('NESTED'));
+            self::assertFalse(getenv('5'));
+            self::assertSame('true,false,1,foo', getenv('FLAGS'));
+        } finally {
+            putenv('FLAGS');
+        }
+    }
+
+    #[Test]
+    public function envVarDefinedAsNullIsNotOverwritten(): void
+    {
+        putNotYetDefinedEnv('NULL_VALUE', 'foo');
+
+        self::assertSame('null', getenv('NULL_VALUE'));
     }
 }

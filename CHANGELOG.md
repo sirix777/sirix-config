@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and integers beyond `PHP_INT_MAX` are now returned as strings.
 - `formatEnvVarValue()`, `formatEnvVarValueOrNull()`, `putNotYetDefinedEnv()` and `loadEnvVarsFromConfig()` accept
   floats instead of throwing a `TypeError`.
+- `loadEnvVarsFromConfig()` and `EnvVarLoaderProvider` skip numeric keys, objects and nested arrays instead of throwing
+  a `TypeError` or writing the string `Array`.
+- `formatEnvVarValue()` and `formatEnvVarValueOrNull()` format booleans inside arrays as `true`/`false`
+  (`[true, false]` was `1,`).
+- `putNotYetDefinedEnv()` no longer overwrites a variable that is defined with the value `null`.
 - `psr/container` is declared as a direct dependency.
 
 ## [3.1.1] - 2026-12-12

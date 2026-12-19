@@ -26,9 +26,9 @@ All functions are available globally (no `use function` needed):
 * `parseEnvVar(string $value): string|int|float|bool|null` — Parse a raw env value (handles `true`, `false`, `null`, `empty`, numeric).
 * `castEnvValue(string $value, EnvType|string $type): mixed` — Cast a raw env string to the specified type.
 * `formatEnvVarValue(mixed $value): string` — Format a value for use as an env var string.
-* `formatEnvVarValueOrNull(mixed $value): string|null` — Same as above, returns `null` for non-scalar/non-array values.
+* `formatEnvVarValueOrNull(mixed $value): string|null` — Same as above, returns `null` for `null` and nested arrays.
 * `loadConfigFromGlob(string $globPattern): array` — Load and merge all PHP config files matching a glob pattern.
-* `loadEnvVarsFromConfig(string $configPath, ?array $allowedEnvVars = null): void` — Load config and set env vars from it.
+* `loadEnvVarsFromConfig(string $configPath, ?array $allowedEnvVars = null): void` — Load config and set env vars from it. Numeric keys, objects and nested arrays are skipped.
 * `putNotYetDefinedEnv(string $key, mixed $value): void` — Set an env var only if it is not already defined.
 
 #### `env()` function

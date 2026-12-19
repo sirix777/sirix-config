@@ -90,17 +90,20 @@ if (! \function_exists('parseEnvVar')) {
 }
 
 if (! \function_exists('formatEnvVarValueOrNull')) {
-    /**
-     * @param string|string[]|int|int[]|float|float[]|bool|null $value
-     */
     function formatEnvVarValueOrNull(string|int|float|bool|array|null $value): string|null
     {
-        $isArray = is_array($value);
-        if (! $isArray && ! is_scalar($value)) {
-            return null;
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                if ($item !== null && ! is_scalar($item)) {
+                    return null;
+                }
+            }
+
+            return implode(',', array_map(formatEnvVarValue(...), $value));
         }
 
-        return $isArray ? implode(',', $value) : match ($value) {
+        return match ($value) {
+            null => null,
             true => 'true',
             false => 'false',
             default => (string) $value,
@@ -109,9 +112,6 @@ if (! \function_exists('formatEnvVarValueOrNull')) {
 }
 
 if (! \function_exists('formatEnvVarValue')) {
-    /**
-     * @param string|string[]|int|int[]|float|float[]|bool|null $value
-     */
     function formatEnvVarValue(string|int|float|bool|array|null $value): string
     {
         return formatEnvVarValueOrNull($value) ?? '';
@@ -120,13 +120,14 @@ if (! \function_exists('formatEnvVarValue')) {
 
 if (! \function_exists('loadEnvVarsFromConfig')) {
     /**
-     * Loads config from $configPath, then puts all its values as env vars if they are not yet defined
+     * Loads config from $configPath, then puts all its values as env vars if they are not yet defined.
+     * Numeric keys and values which cannot be represented as a string (objects, nested arrays) are skipped.
      */
     function loadEnvVarsFromConfig(string $configPath, array|null $allowedEnvVars = null): void
     {
         $config = loadConfigFromGlob($configPath);
         foreach ($config as $envVar => $value) {
-            if ($allowedEnvVars !== null && ! in_array($envVar, $allowedEnvVars, true)) {
+            if (! is_string($envVar) || ($allowedEnvVars !== null && ! in_array($envVar, $allowedEnvVars, true))) {
                 continue;
             }
 
@@ -138,7 +139,7 @@ if (! \function_exists('loadEnvVarsFromConfig')) {
 if (! \function_exists('putNotYetDefinedEnv')) {
     function putNotYetDefinedEnv(string $key, mixed $value): void
     {
-        if (env($key) !== null) {
+        if (getenv($key) !== false || (! is_scalar($value) && ! is_array($value))) {
             return;
         }
 

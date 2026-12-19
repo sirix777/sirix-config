@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Sirix\Config\ConfigAggregator;
 
-use function in_array;
-use function loadConfigFromGlob;
-use function putNotYetDefinedEnv;
+use function loadEnvVarsFromConfig;
 
 readonly class EnvVarLoaderProvider
 {
@@ -14,14 +12,7 @@ readonly class EnvVarLoaderProvider
 
     public function __invoke(): array
     {
-        $config = loadConfigFromGlob($this->configPath);
-        foreach ($config as $envVar => $value) {
-            if (null !== $this->allowedEnvVars && ! in_array($envVar, $this->allowedEnvVars, true)) {
-                continue;
-            }
-
-            putNotYetDefinedEnv($envVar, $value);
-        }
+        loadEnvVarsFromConfig($this->configPath, $this->allowedEnvVars);
 
         return [];
     }
