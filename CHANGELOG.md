@@ -19,6 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Passing `$type` as a string to `env()` and `castEnvValue()`. Strings still work as before, but support for them
   will be removed in 4.0.0; use `EnvType` instead. No runtime deprecation notice is triggered.
 
+### Fixed
+
+- `parseEnvVar()`, and therefore `env()` without a type, no longer truncates decimal numbers: `1.5` is now returned
+  as `(float) 1.5` instead of `(int) 1`. Numeric values in decimal or exponent notation (`8.0`, `1e3`) and integers
+  beyond `PHP_INT_MAX` are returned as floats too. Use `EnvType::Int` where an integer is required.
+- `formatEnvVarValue()`, `formatEnvVarValueOrNull()`, `putNotYetDefinedEnv()` and `loadEnvVarsFromConfig()` accept
+  floats instead of throwing a `TypeError`.
+
 ## [3.1.1] - 2026-12-12
 
 ### Changed

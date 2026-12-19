@@ -23,7 +23,7 @@ composer install sirix/sirix-config
 All functions are available globally (no `use function` needed):
 
 * `env(string $key, mixed $default = null, EnvType|string|null $type = null): mixed` — Read an environment variable with optional type casting.
-* `parseEnvVar(string $value): string|int|bool|null` — Parse a raw env value (handles `true`, `false`, `null`, `empty`, numeric).
+* `parseEnvVar(string $value): string|int|float|bool|null` — Parse a raw env value (handles `true`, `false`, `null`, `empty`, numeric).
 * `castEnvValue(string $value, EnvType|string $type): mixed` — Cast a raw env string to the specified type.
 * `formatEnvVarValue(mixed $value): string` — Format a value for use as an env var string.
 * `formatEnvVarValueOrNull(mixed $value): string|null` — Same as above, returns `null` for non-scalar/non-array values.
@@ -36,9 +36,10 @@ All functions are available globally (no `use function` needed):
 ```php
 use Sirix\Config\EnvType;
 
-// Without type (auto-detect: bool, int, string, null)
+// Without type (auto-detect: bool, int, float, string, null)
 env('DEBUG');              // true
 env('PORT');               // 8080
+env('RATE');               // 3.14
 env('NAME', 'default');    // 'default' if NAME is not set
 
 // With explicit type casting

@@ -11,7 +11,11 @@ use Sirix\Config\EnvType;
 
 use function castEnvValue;
 use function env;
+use function formatEnvVarValue;
+use function formatEnvVarValueOrNull;
+use function parseEnvVar;
 use function putenv;
+use function putNotYetDefinedEnv;
 
 class EnvTest extends TestCase
 {
@@ -75,7 +79,9 @@ class EnvTest extends TestCase
     public function numbersAreParsed(): void
     {
         self::assertSame(100, env('INT_VALUE'));
-        self::assertSame(58, env('NUMERIC_VALUE'));
+        self::assertSame(58.68, env('NUMERIC_VALUE'));
+        self::assertSame(-5, parseEnvVar('-5'));
+        self::assertSame(-0.5, parseEnvVar('-0.5'));
     }
 
     #[Test]
@@ -187,5 +193,23 @@ class EnvTest extends TestCase
     {
         self::assertSame(100, castEnvValue('100', 'INT'));
         self::assertTrue(castEnvValue('true', 'unknown'));
+    }
+
+    #[Test]
+    public function floatsAreFormatted(): void
+    {
+        self::assertSame('1.5', formatEnvVarValue(1.5));
+        self::assertSame('1.5', formatEnvVarValueOrNull(1.5));
+    }
+
+    #[Test]
+    public function floatsSurviveEnvRoundTrip(): void
+    {
+        try {
+            putNotYetDefinedEnv('FLOAT_ROUND_TRIP', 1.5);
+            self::assertSame(1.5, env('FLOAT_ROUND_TRIP'));
+        } finally {
+            putenv('FLOAT_ROUND_TRIP');
+        }
     }
 }

@@ -71,7 +71,7 @@ if (! \function_exists('castEnvValue')) {
 }
 
 if (! \function_exists('parseEnvVar')) {
-    function parseEnvVar(string $value): string|int|bool|null
+    function parseEnvVar(string $value): string|int|float|bool|null
     {
         $trimmedValue = trim($value);
         return match (strtolower($trimmedValue)) {
@@ -79,16 +79,16 @@ if (! \function_exists('parseEnvVar')) {
             'false', '(false)' => false,
             'empty', '(empty)' => '',
             'null', '(null)' => null,
-            default => is_numeric($trimmedValue) ? (int) $trimmedValue : $trimmedValue,
+            default => is_numeric($trimmedValue) ? $trimmedValue + 0 : $trimmedValue,
         };
     }
 }
 
 if (! \function_exists('formatEnvVarValueOrNull')) {
     /**
-     * @param string|string[]|int|int[]|bool|null $value
+     * @param string|string[]|int|int[]|float|float[]|bool|null $value
      */
-    function formatEnvVarValueOrNull(string|int|bool|array|null $value): string|null
+    function formatEnvVarValueOrNull(string|int|float|bool|array|null $value): string|null
     {
         $isArray = is_array($value);
         if (! $isArray && ! is_scalar($value)) {
@@ -105,9 +105,9 @@ if (! \function_exists('formatEnvVarValueOrNull')) {
 
 if (! \function_exists('formatEnvVarValue')) {
     /**
-     * @param string|string[]|int|int[]|bool|null $value
+     * @param string|string[]|int|int[]|float|float[]|bool|null $value
      */
-    function formatEnvVarValue(string|int|bool|array|null $value): string
+    function formatEnvVarValue(string|int|float|bool|array|null $value): string
     {
         return formatEnvVarValueOrNull($value) ?? '';
     }
