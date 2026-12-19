@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace SirixTest\Config\Functions;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Sirix\Config\EnvType;
 
+use function castEnvValue;
 use function env;
 use function putenv;
 
@@ -139,5 +142,42 @@ class EnvTest extends TestCase
     {
         self::assertSame(42, env('UNDEFINED_ENV', 42, 'int'));
         self::assertSame(['a', 'b'], env('UNDEFINED_ENV', ['a', 'b'], 'array'));
+    }
+
+    #[Test]
+    #[DataProvider('provideEnumTypes')]
+    public function typeCastingAcceptsEnum(string $value, EnvType $type, mixed $expected): void
+    {
+        putenv('ENUM_TYPED_VALUE=' . $value);
+
+        try {
+            self::assertSame($expected, env('ENUM_TYPED_VALUE', null, $type));
+            self::assertSame($expected, castEnvValue($value, $type));
+        } finally {
+            putenv('ENUM_TYPED_VALUE');
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, EnvType, mixed}>
+     */
+    public static function provideEnumTypes(): iterable
+    {
+        yield 'int' => ['100', EnvType::Int, 100];
+
+        yield 'float' => ['58.68', EnvType::Float, 58.68];
+
+        yield 'string' => ['100', EnvType::String, '100'];
+
+        yield 'bool' => ['1', EnvType::Bool, true];
+
+        yield 'array' => ['foo,bar', EnvType::Array, ['foo', 'bar']];
+    }
+
+    #[Test]
+    public function stringTypesAreCaseInsensitiveAndUnknownOnesAreAutoDetected(): void
+    {
+        self::assertSame(100, castEnvValue('100', 'INT'));
+        self::assertTrue(castEnvValue('true', 'unknown'));
     }
 }

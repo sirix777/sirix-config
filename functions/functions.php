@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Laminas\Stdlib\ArrayUtils;
 use Laminas\Stdlib\Glob;
+use Sirix\Config\EnvType;
 
 if (! \function_exists('loadConfigFromGlob')) {
     function loadConfigFromGlob(string $globPattern): array
@@ -24,7 +25,10 @@ if (! \function_exists('loadConfigFromGlob')) {
 }
 
 if (! \function_exists('env')) {
-    function env(string $key, mixed $default = null, ?string $type = null): mixed
+    /**
+     * @param EnvType|string|null $type passing a string is deprecated since 3.2.0 and will be removed in 4.0.0, use EnvType instead
+     */
+    function env(string $key, mixed $default = null, EnvType|string|null $type = null): mixed
     {
         $value = getenv($key);
 
@@ -41,11 +45,14 @@ if (! \function_exists('env')) {
 }
 
 if (! \function_exists('castEnvValue')) {
-    function castEnvValue(string $value, string $type): mixed
+    /**
+     * @param EnvType|string $type passing a string is deprecated since 3.2.0 and will be removed in 4.0.0, use EnvType instead
+     */
+    function castEnvValue(string $value, EnvType|string $type): mixed
     {
         $trimmedValue = trim($value);
 
-        return match (strtolower($type)) {
+        return match ($type instanceof EnvType ? $type->value : strtolower($type)) {
             'int', 'integer' => (int) $trimmedValue,
             'float', 'double' => (float) $trimmedValue,
             'string' => $trimmedValue,

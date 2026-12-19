@@ -22,9 +22,9 @@ composer install sirix/sirix-config
 
 All functions are available globally (no `use function` needed):
 
-* `env(string $key, mixed $default = null, ?string $type = null): mixed` — Read an environment variable with optional type casting.
+* `env(string $key, mixed $default = null, EnvType|string|null $type = null): mixed` — Read an environment variable with optional type casting.
 * `parseEnvVar(string $value): string|int|bool|null` — Parse a raw env value (handles `true`, `false`, `null`, `empty`, numeric).
-* `castEnvValue(string $value, string $type): mixed` — Cast a raw env string to the specified type.
+* `castEnvValue(string $value, EnvType|string $type): mixed` — Cast a raw env string to the specified type.
 * `formatEnvVarValue(mixed $value): string` — Format a value for use as an env var string.
 * `formatEnvVarValueOrNull(mixed $value): string|null` — Same as above, returns `null` for non-scalar/non-array values.
 * `loadConfigFromGlob(string $globPattern): array` — Load and merge all PHP config files matching a glob pattern.
@@ -34,20 +34,26 @@ All functions are available globally (no `use function` needed):
 #### `env()` function
 
 ```php
+use Sirix\Config\EnvType;
+
 // Without type (auto-detect: bool, int, string, null)
 env('DEBUG');              // true
 env('PORT');               // 8080
 env('NAME', 'default');    // 'default' if NAME is not set
 
 // With explicit type casting
-env('PORT', '8080', 'int');       // (int) 8080
-env('RATE', '3.14', 'float');     // (float) 3.14
-env('NAME', 'foo', 'string');     // 'foo'
-env('DEBUG', 'true', 'bool');     // true
-env('HOSTS', 'a,b,c', 'array');   // ['a', 'b', 'c']
+env('PORT', 8080, EnvType::Int);               // (int) 8080
+env('RATE', 3.14, EnvType::Float);             // (float) 3.14
+env('NAME', 'foo', EnvType::String);           // 'foo'
+env('DEBUG', true, EnvType::Bool);             // true
+env('HOSTS', ['a', 'b', 'c'], EnvType::Array); // ['a', 'b', 'c']
 ```
 
-Supported types: `int`/`integer`, `float`/`double`, `string`, `bool`/`boolean`, `array` (comma-separated).
+Supported types: `EnvType::Int`, `EnvType::Float`, `EnvType::String`, `EnvType::Bool`, `EnvType::Array` (comma-separated).
+The default value is returned as is, without casting.
+
+> **Deprecated:** passing the type as a string (`int`/`integer`, `float`/`double`, `string`, `bool`/`boolean`, `array`)
+> still works, but is deprecated since 3.2.0 and will be removed in 4.0.0. Use `EnvType` instead.
 
 ### Config providers and factories
 

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [3.2.0] - 2026-12-19
+
+### Added
+
+- `Sirix\Config\EnvType` enum (`Int`, `Float`, `String`, `Bool`, `Array`), accepted as the `$type` argument
+  of `env()` and `castEnvValue()`.
+
+### Deprecated
+
+- Passing `$type` as a string to `env()` and `castEnvValue()`. Strings still work as before, but support for them
+  will be removed in 4.0.0; use `EnvType` instead. No runtime deprecation notice is triggered.
+
 ## [3.1.1] - 2026-12-12
 
 ### Changed
